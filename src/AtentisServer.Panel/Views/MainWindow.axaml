@@ -143,7 +143,7 @@
         <!-- 2. База данных -->
         <StackPanel Spacing="10" IsEnabled="{Binding ServiceReachable}">
           <TextBlock Classes="h2" Text="2. База данных PostgreSQL" />
-          <TextBlock Classes="muted" Text="Сюда служба складывает собранные сделки. Эти данные сохраняются в файле настроек на сервере." />
+          <TextBlock Classes="muted" Text="Сюда служба складывает собранные данные: сделки с вашего счёта и рыночные данные. Параметры подключения хранятся в файле настроек на сервере." />
           <Border Classes="card">
             <StackPanel Spacing="14">
               <Grid ColumnDefinitions="2*,*,2*" ColumnSpacing="12">
@@ -156,11 +156,11 @@
                   <TextBox Text="{Binding DbPortText}" Watermark="5432" />
                 </StackPanel>
                 <StackPanel Grid.Column="2">
-                  <TextBlock Classes="label" Text="Имя базы" />
-                  <TextBox Text="{Binding DbName}" Watermark="atentis" />
+                  <TextBlock Classes="label" Text="Шифрование соединения" />
+                  <ComboBox ItemsSource="{Binding SslModes}" SelectedItem="{Binding SslMode}" />
                 </StackPanel>
               </Grid>
-              <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <StackPanel>
                   <TextBlock Classes="label" Text="Пользователь" />
                   <TextBox Text="{Binding DbUser}" />
@@ -169,11 +169,19 @@
                   <TextBlock Classes="label" Text="Пароль" />
                   <TextBox Text="{Binding DbPassword}" PasswordChar="●" Watermark="{Binding DbPasswordPlaceholder}" />
                 </StackPanel>
-                <StackPanel Grid.Column="2">
-                  <TextBlock Classes="label" Text="Шифрование соединения" />
-                  <ComboBox ItemsSource="{Binding SslModes}" SelectedItem="{Binding SslMode}" />
+              </Grid>
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <StackPanel>
+                  <TextBlock Classes="label" Text="База сырых рыночных данных" />
+                  <TextBox Text="{Binding DbName}" Watermark="atentis" />
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                  <TextBlock Classes="label" Text="База торговли со счёта (для финреза)" />
+                  <TextBox Text="{Binding DbAnalyticsName}" Watermark="analytics" />
                 </StackPanel>
               </Grid>
+              <TextBlock Classes="muted"
+                         Text="Котировки и прочие рыночные данные пишутся в первую базу, сделки с вашего счёта (таблицы atentis_trade_micex и atentis_trade_forts) — во вторую. Если вторую оставить пустой, всё будет писаться в первую." />
               <StackPanel Orientation="Horizontal" Spacing="14">
                 <Button Classes="secondary" Content="Проверить подключение"
                         Command="{Binding TestDatabaseCommand}" IsEnabled="{Binding CanOperate}" />

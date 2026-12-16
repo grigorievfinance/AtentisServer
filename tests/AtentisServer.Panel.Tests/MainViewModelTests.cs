@@ -222,4 +222,26 @@ public class MainViewModelTests
         await vm.SaveAndConnectCommand.ExecuteAsync(null);
         Assert.Equal(BannerKind.Success, vm.BannerKind);
     }
+
+    [Fact]
+    public async Task Both_database_names_are_loaded_edited_and_sent_to_the_service()
+    {
+        var (vm, svc) = await Started();
+        Assert.Equal("atentis", vm.DbName);
+        Assert.Equal("analytics", vm.DbAnalyticsName);
+
+        FillValid(vm);
+        vm.DbName = "atentis";
+        vm.DbAnalyticsName = "analytics";
+        await vm.SaveAndConnectCommand.ExecuteAsync(null);
+
+        Assert.Equal(BannerKind.Success, vm.BannerKind);
+        Assert.Equal("atentis", svc.Settings.Database.Database);
+        Assert.Equal("analytics", svc.Settings.Database.AnalyticsDatabase);
+
+        vm.DbAnalyticsName = "ATENTIS";                              // одинаковые имена - понятная ошибка до отправки
+        await vm.SaveAndConnectCommand.ExecuteAsync(null);
+        Assert.Equal(BannerKind.Error, vm.BannerKind);
+        Assert.Contains(vm.BannerDetails, d => d.Contains("называться по-разному"));
+    }
 }

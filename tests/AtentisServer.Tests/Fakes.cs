@@ -104,5 +104,7 @@ internal sealed class InMemoryStore : IDataStore
     public Task UpsertStatusAsync(SlotStatus status, CancellationToken ct)
     { lock (_gate) Statuses.Add(status); return Task.CompletedTask; }
 
+    public Task VerifySchemaAsync(CancellationToken ct) => Task.CompletedTask;
+
     public Task<bool> PingAsync(CancellationToken ct) => Task.FromResult(true);
 }

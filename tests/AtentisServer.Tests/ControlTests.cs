@@ -224,6 +224,54 @@ public class ControlCommandHandlerTests
     }
 
     [Fact]
+    public async Task Two_databases_are_saved_on_one_server_with_the_same_credentials()
+    {
+        using var t = new ControlTestsBase();
+        var s = ControlTestsBase.Settings();
+        s.Database.Database = "atentis";
+        s.Database.AnalyticsDatabase = "analytics";
+        Assert.True((await Send(t, new ControlRequest { Cmd = Commands.Apply, Settings = s })).Ok);
+
+        var raw = new Npgsql.NpgsqlConnectionStringBuilder(t.Config.GetConnectionString("Postgres")!);
+        var analytics = new Npgsql.NpgsqlConnectionStringBuilder(t.Config.GetConnectionString("Analytics")!);
+        Assert.Equal("atentis", raw.Database);
+        Assert.Equal("analytics", analytics.Database);
+        Assert.Equal((raw.Host, raw.Port, raw.Username, raw.Password), (analytics.Host, analytics.Port, analytics.Username, analytics.Password));
+
+        var back = (await Send(t, new ControlRequest { Cmd = Commands.GetSettings })).Settings!;
+        Assert.Equal("atentis", back.Database.Database);
+        Assert.Equal("analytics", back.Database.AnalyticsDatabase);
+    }
+
+    [Fact]
+    public async Task Empty_analytics_name_means_one_database_and_removes_the_second_connection()
+    {
+        using var t = new ControlTestsBase();
+        var s = ControlTestsBase.Settings();
+        Assert.True((await Send(t, new ControlRequest { Cmd = Commands.Apply, Settings = s })).Ok);
+        Assert.NotNull(t.Config.GetConnectionString("Analytics"));
+
+        var back = (await Send(t, new ControlRequest { Cmd = Commands.GetSettings })).Settings!;
+        back.Database.AnalyticsDatabase = "";
+        Assert.True((await Send(t, new ControlRequest { Cmd = Commands.Apply, Settings = back })).Ok);
+
+        Assert.True(string.IsNullOrEmpty(t.Config.GetConnectionString("Analytics")));
+        Assert.Equal("", (await Send(t, new ControlRequest { Cmd = Commands.GetSettings })).Settings!.Database.AnalyticsDatabase);
+    }
+
+    [Fact]
+    public async Task The_same_name_for_both_databases_is_rejected()
+    {
+        using var t = new ControlTestsBase();
+        var s = ControlTestsBase.Settings();
+        s.Database.Database = "atentis";
+        s.Database.AnalyticsDatabase = "Atentis";
+        var r = await Send(t, new ControlRequest { Cmd = Commands.Apply, Settings = s });
+        Assert.False(r.Ok);
+        Assert.Contains(r.Errors!, e => e.Contains("называться по-разному"));
+    }
+
+    [Fact]
     public async Task Invalid_input_is_rejected_with_plain_messages_and_nothing_is_saved()
     {
         using var t = new ControlTestsBase();

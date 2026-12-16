@@ -15,6 +15,7 @@ public sealed class DatabaseNotConfiguredException : InvalidOperationException
 public sealed class NpgsqlDataSourceProvider : IDisposable
 {
     private readonly ILogger<NpgsqlDataSourceProvider>? _log;
+    private readonly string _key = "Postgres";
     private readonly object _gate = new();
     private NpgsqlDataSource? _current;
     private string _currentString = "";
@@ -22,15 +23,16 @@ public sealed class NpgsqlDataSourceProvider : IDisposable
     private IDisposable? _subscription;
 
     /// <summary>Подключение берётся из ConnectionStrings:Postgres и обновляется при перечитывании конфигурации.</summary>
-    public NpgsqlDataSourceProvider(IConfiguration? configuration, ILogger<NpgsqlDataSourceProvider>? log = null)
+    public NpgsqlDataSourceProvider(IConfiguration? configuration, ILogger<NpgsqlDataSourceProvider>? log = null, string key = "Postgres")
     {
         _log = log;
+        _key = key;
         if (configuration is null) return;
-        Configure(configuration.GetConnectionString("Postgres"));
+        Configure(configuration.GetConnectionString(key));
         if (configuration is IConfigurationRoot root)
         {
             _subscription = ChangeToken.OnChange(root.GetReloadToken,
-                () => Configure(root.GetConnectionString("Postgres")));
+                () => Configure(root.GetConnectionString(key)));
         }
     }
 
@@ -42,6 +44,20 @@ public sealed class NpgsqlDataSourceProvider : IDisposable
     public long Generation => Interlocked.Read(ref _generation);
 
     public NpgsqlDataSource? Current { get { lock (_gate) return _current; } }
+
+    /// <summary>Имя базы данных из текущей строки подключения (для сообщений пользователю).</summary>
+    public string DatabaseName
+    {
+        get
+        {
+            lock (_gate)
+            {
+                if (_currentString.Length == 0) return "";
+                try { return new NpgsqlConnectionStringBuilder(_currentString).Database ?? ""; }
+                catch (ArgumentException) { return ""; }
+            }
+        }
+    }
 
     public NpgsqlDataSource Require() => Current ?? throw new DatabaseNotConfiguredException();
 
@@ -71,7 +87,7 @@ public sealed class NpgsqlDataSourceProvider : IDisposable
             _currentString = normalized;
             Interlocked.Increment(ref _generation);
         }
-        _log?.LogInformation("Параметры подключения к PostgreSQL изменены ({State})", normalized.Length == 0 ? "не настроено" : "применены");
+        _log?.LogInformation("Параметры подключения к PostgreSQL ({Key}) изменены ({State})", _key, normalized.Length == 0 ? "не настроено" : "применены");
         if (old is not null)
         {
             // Даём завершиться выполняющимся запросам и освобождаем старый пул.

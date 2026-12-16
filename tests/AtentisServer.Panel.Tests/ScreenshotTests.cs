@@ -28,7 +28,7 @@ public class ScreenshotTests
 {
     private static string? Dir => Environment.GetEnvironmentVariable("PANEL_SCREENSHOT_DIR");
 
-    private static async Task<MainWindow> Open(FakeControlClient svc, Action<MainViewModel>? prepare = null, int width = 1020, int height = 860)
+    private static async Task<MainWindow> Open(FakeControlClient svc, Action<MainViewModel>? prepare = null, int width = 1020, int height = 1180)
     {
         var vm = new MainViewModel(svc);
         await vm.RefreshAsync();

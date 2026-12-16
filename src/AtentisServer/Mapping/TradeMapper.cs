@@ -44,6 +44,7 @@ public sealed class TradeMapper
                 RealTradeNo: real.Value,
                 OrderNo: RowReader.Long(row, "OrderNo") ?? 0,
                 TradeTimeUtc: _time.ToUtc(time.Value),
+                TradeTimeLocal: DateTime.SpecifyKind(time.Value, DateTimeKind.Unspecified),
                 SecBoard: RowReader.Str(row, "SecBoard") ?? "",
                 SecCode: secCode,
                 BuySell: side[0],

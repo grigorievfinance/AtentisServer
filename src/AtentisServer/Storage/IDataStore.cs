@@ -15,5 +15,8 @@ public interface IDataStore
 
     Task UpsertStatusAsync(SlotStatus status, CancellationToken ct);
 
+    /// <summary>Проверяет, что таблицы сделок в базе торговли содержат все нужные колонки (бросает DatabaseSetupException с понятным текстом).</summary>
+    Task VerifySchemaAsync(CancellationToken ct);
+
     Task<bool> PingAsync(CancellationToken ct);
 }

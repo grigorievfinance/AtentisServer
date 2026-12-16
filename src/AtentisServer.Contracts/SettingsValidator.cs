@@ -34,7 +34,10 @@ public static class SettingsValidator
         var errors = new List<string>();
         if (string.IsNullOrWhiteSpace(d.Host)) errors.Add("База данных: укажите адрес сервера PostgreSQL.");
         if (d.Port is < 1 or > 65535) errors.Add("База данных: порт должен быть числом от 1 до 65535 (обычно 5432).");
-        if (string.IsNullOrWhiteSpace(d.Database)) errors.Add("База данных: укажите имя базы.");
+        if (string.IsNullOrWhiteSpace(d.Database)) errors.Add("База данных: укажите имя базы сырых данных (обычно atentis).");
+        if (!string.IsNullOrWhiteSpace(d.AnalyticsDatabase) &&
+            string.Equals(d.AnalyticsDatabase.Trim(), d.Database?.Trim(), StringComparison.OrdinalIgnoreCase))
+            errors.Add("База данных: базы сырых данных и торговли должны называться по-разному (или оставьте имя базы торговли пустым, чтобы писать всё в одну).");
         if (string.IsNullOrWhiteSpace(d.Username)) errors.Add("База данных: укажите пользователя.");
         if (!SslModes.Contains(d.SslMode ?? "")) errors.Add("База данных: неизвестный режим шифрования.");
         return errors;

@@ -7,9 +7,10 @@
 | Окно ввода логина/пароля, `settings.json` | «Панель управления» (Avalonia): логин, адрес, порт и пароль Atentis по каждому рынку, параметры БД. Всё, кроме паролей Atentis, хранится в `%ProgramData%\AtentisServer\appsettings.local.json`; пароли Atentis — только в памяти службы |
 | Слоты `MICEXSlot`, `FORTSSlot` | `Collector:Slots` — `MICEX`/`SPOT`, `FORTS`/`FUT` (имя слота пишется в `slot_id`, рынок — в `market`) |
 | SQLite `C:\AtentisData\database\Database.db`, CSV | PostgreSQL, схема `atentis` |
-| `trades(TradeNo, OrderNo, TimeDeal, Symbol, SecSymbol, Price, Quantity, …)` | `atentis.trades` — `real_trade_no`, `order_no`, `trade_time`, `sec_code` (=`Symbol`), `sec_board` (=`SecSymbol`), `price`, `value`, `quantity`, `commission`, `clearing_commission`, `exchange_commission`, `account` … |
-| `securities(DateTime, Symbol, Bid, …)` | `atentis.quotes` (по умолчанию выключено) |
-| CSV ORDERS/POSITIONS/FIRM_HOLDING_TOTAL | `atentis.table_rows` (jsonb, история изменений) и вид `atentis.v_table_rows_latest` |
+| `atentis_trades` / `trades(TradeNo, OrderNo, TimeDeal, Symbol, SecSymbol, Price, Quantity, …)` | **база `analytics`**: `atentis_trade_micex` (фондовый рынок) и `atentis_trade_forts` (срочный) с теми же колонками и порядком (`tradeno, orderno, timedeal, symbol, secsymbol, price, quantity, commission, clearingcom, exchangecom, side, type`) + `value`, `accountno`, `trade_time_utc` |
+| `securities(DateTime, Symbol, Bid, …)` | **база `atentis`**: `atentis.quotes` (включено по умолчанию) |
+| CSV ORDERS/POSITIONS/FIRM_HOLDING_TOTAL | **база `analytics`**: `atentis_table_rows` (jsonb, история изменений) и вид `v_atentis_table_rows_latest` |
+| `tickers.txt`, `counts.txt` (пары акция-фьючерс для финреза) | **база `analytics`**: `atentis_instrument_pairs` (исходные значения перенесены; фьючерс — базовый тикер без срока) |
 | «Финрез», пары спот/фьючерс, `tickers.txt`, `counts.txt` | **удалено** — считать отдельно по данным PostgreSQL |
 
 **Важно:** в старых SQLite/SQL Server/ClickHouse в колонку `Price` попадал объём (`VALUE`), в PostgreSQL — цена (`PRICE`);

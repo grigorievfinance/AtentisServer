@@ -5,6 +5,7 @@ public sealed record TradeRecord(
     long RealTradeNo,
     long OrderNo,
     DateTime TradeTimeUtc,
+    DateTime TradeTimeLocal,
     string SecBoard,
     string SecCode,
     char BuySell,

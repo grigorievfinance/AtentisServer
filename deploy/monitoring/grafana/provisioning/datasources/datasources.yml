@@ -22,6 +22,21 @@ datasources:
     secureJsonData:
       password: ${ATENTIS_PG_READER_PASSWORD}
 
+  # База торговли со счёта (сделки, история заявок). Тот же пользователь только для чтения.
+  - name: Atentis Analytics PostgreSQL
+    uid: analytics-pg
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: ${ATENTIS_PG_HOST}
+    user: atentis_reader
+    jsonData:
+      database: analytics
+      sslmode: require
+      postgresVersion: 1600
+      timescaledb: false
+    secureJsonData:
+      password: ${ATENTIS_PG_READER_PASSWORD}
+
   - name: Loki
     uid: loki
     type: loki
