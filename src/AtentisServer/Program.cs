@@ -78,8 +78,7 @@ try
     builder.Services.AddOptions<ControlOptions>().Bind(builder.Configuration.GetSection(ControlOptions.SectionName));
 
     builder.Services.AddSingleton<IConfigurationRoot>(builder.Configuration);
-    builder.Services.AddSingleton(sp => new NpgsqlDataSourceProvider(sp.GetRequiredService<IConfiguration>(),
-        sp.GetRequiredService<ILogger<NpgsqlDataSourceProvider>>()));
+    builder.Services.AddSingleton(sp => new DataSources(sp.GetRequiredService<IConfiguration>(), sp.GetRequiredService<ILoggerFactory>()));
     builder.Services.AddSingleton<IDataStore, PostgresStore>();
     builder.Services.AddSingleton<SchemaMigrator>();
     builder.Services.AddSingleton<IDatabaseGate, PostgresDatabaseGate>();

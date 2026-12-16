@@ -11,6 +11,8 @@ public static class DbErrorTranslator
         if (ex is AggregateException agg && agg.InnerException is not null) ex = agg.InnerException;
         switch (ex)
         {
+            case DatabaseSetupException setup:
+                return setup.Message;
             case DatabaseNotConfiguredException:
                 return "База данных не настроена.";
             case PostgresException pg:

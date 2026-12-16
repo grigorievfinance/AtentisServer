@@ -50,6 +50,8 @@ public sealed class LocalSettingsStore : ILocalSettingsStore
     public SettingsDto Read()
     {
         var dto = new SettingsDto { Database = ParseDatabase(CurrentConnectionString) };
+        var analytics = _config.GetConnectionString("Analytics");
+        dto.Database.AnalyticsDatabase = string.IsNullOrWhiteSpace(analytics) ? "" : ParseDatabase(analytics).Database;
         foreach (var s in _options.CurrentValue.Slots)
         {
             dto.Slots.Add(new SlotSettingsDto
@@ -100,6 +102,13 @@ public sealed class LocalSettingsStore : ILocalSettingsStore
         return b.ConnectionString;
     }
 
+    /// <summary>Строка подключения к базе торговли: как основная, но с другим именем базы.</summary>
+    public static string BuildAnalyticsConnectionString(string primaryConnectionString, string analyticsDatabase)
+    {
+        var b = new NpgsqlConnectionStringBuilder(primaryConnectionString) { Database = analyticsDatabase.Trim() };
+        return b.ConnectionString;
+    }
+
     public void Save(SettingsDto settings)
     {
         lock (_gate)
@@ -114,6 +123,11 @@ public sealed class LocalSettingsStore : ILocalSettingsStore
 
             var conns = root["ConnectionStrings"] as JsonObject ?? new JsonObject();
             conns["Postgres"] = BuildConnectionString(settings.Database, CurrentConnectionString);
+            // База торговли со счёта: тот же сервер, пользователь и пароль, другое имя базы. Пусто - писать в ту же базу.
+            if (string.IsNullOrWhiteSpace(settings.Database.AnalyticsDatabase))
+                conns.Remove("Analytics");
+            else
+                conns["Analytics"] = BuildAnalyticsConnectionString((string)conns["Postgres"]!, settings.Database.AnalyticsDatabase);
             root["ConnectionStrings"] = conns;
 
             var collector = root["Collector"] as JsonObject ?? new JsonObject();

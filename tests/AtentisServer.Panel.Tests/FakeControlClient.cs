@@ -63,7 +63,7 @@ internal sealed class FakeControlClient : IControlClient
     {
         var dto = new StatusDto
         {
-            Version = "4.2.0",
+            Version = "4.3.0",
             ServerTimeUtc = DateTime.UtcNow,
             DatabaseConfigured = !string.IsNullOrEmpty(Settings.Database.Host),
             DatabaseReady = DatabaseReady,

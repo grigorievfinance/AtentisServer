@@ -1,7 +1,7 @@
 ﻿; Установщик Atentis Server (Inno Setup 6).
-; Сборка:  ISCC.exe installer\AtentisServer.iss /DAppVersion=4.2.0 /DServiceDir=..\publish\service /DPanelDir=..\publish\panel
+; Сборка:  ISCC.exe installer\AtentisServer.iss /DAppVersion=4.3.0 /DServiceDir=..\publish\service /DPanelDir=..\publish\panel
 ; Тихая установка (для администраторов):
-;   AtentisServer-Setup-4.2.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+;   AtentisServer-Setup-4.3.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ;
 ; Что делает установщик:
 ;   * копирует службу (папка service) и «Панель управления» (папка panel) - .NET ставить на сервер не нужно;
@@ -12,7 +12,7 @@
 ;   * закрывает доступ к каталогу данных C:\ProgramData\AtentisServer (там файл настроек с паролем БД и журналы).
 
 #ifndef AppVersion
-  #define AppVersion "4.2.0"
+  #define AppVersion "4.3.0"
 #endif
 #ifndef ServiceDir
   #define ServiceDir "..\publish\service"

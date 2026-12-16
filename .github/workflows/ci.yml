@@ -27,10 +27,13 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 8.0.x }
       - run: dotnet build -c Release
-      - name: Тесты службы (включая интеграционные с PostgreSQL) и панели (окно рисуется без экрана)
+      - name: Вторая тестовая база (analytics) на том же сервере PostgreSQL
+        run: PGPASSWORD=ci_only_password psql -h localhost -U atentis_test -d atentis_test -c "CREATE DATABASE analytics_test"
+      - name: Тесты службы (включая интеграционные с двумя базами PostgreSQL) и панели (окно рисуется без экрана)
         run: dotnet test -c Release --no-build
         env:
           ATENTIS_TEST_PG: Host=localhost;Database=atentis_test;Username=atentis_test;Password=ci_only_password
+          ATENTIS_TEST_PG_ANALYTICS: Host=localhost;Database=analytics_test;Username=atentis_test;Password=ci_only_password
       - name: Известные уязвимости зависимостей
         run: |
           dotnet list package --vulnerable --include-transitive 2>&1 | tee vuln.txt

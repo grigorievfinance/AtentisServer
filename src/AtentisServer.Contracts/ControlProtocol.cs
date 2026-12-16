@@ -47,7 +47,16 @@ public sealed class DatabaseSettingsDto
 {
     public string Host { get; set; } = "localhost";
     public int Port { get; set; } = 5432;
+
+    /// <summary>База СЫРЫХ РЫНОЧНЫХ данных (котировки и т.п.), по умолчанию «atentis».</summary>
     public string Database { get; set; } = "atentis";
+
+    /// <summary>
+    /// База ДАННЫХ ТОРГОВЛИ СО СЧЁТА (таблицы atentis_trade_micex / atentis_trade_forts для расчёта финреза), по умолчанию «analytics».
+    /// Пусто = писать в ту же базу, что и сырые данные (один сервер, одна база).
+    /// </summary>
+    public string AnalyticsDatabase { get; set; } = "analytics";
+
     public string Username { get; set; } = "";
 
     /// <summary>Пароль БД. Служба НИКОГДА не отправляет его обратно: пусто при ответе, см. HasPassword. Пусто в запросе = оставить прежний.</summary>

@@ -620,7 +620,7 @@
           "rawQuery": true,
           "editorMode": "code",
           "refId": "A",
-          "rawSql": "SELECT slot_id, market, state, connected, reconnects, seconds_since_heartbeat, seconds_since_table_update, last_trade_collected_at, last_error, app_version, host FROM atentis.v_collector_health ORDER BY slot_id"
+          "rawSql": "SELECT slot_id, market, state, connected, reconnects, seconds_since_heartbeat, seconds_since_table_update, last_error, app_version, host FROM atentis.v_collector_health ORDER BY slot_id"
         }
       ],
       "fieldConfig": {
@@ -662,10 +662,10 @@
     {
       "id": 13,
       "type": "timeseries",
-      "title": "Сделки по часам (из PostgreSQL)",
+      "title": "Сделки по часам (база analytics)",
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "atentis-pg"
+        "uid": "analytics-pg"
       },
       "gridPos": {
         "x": 0,
@@ -677,13 +677,13 @@
         {
           "datasource": {
             "type": "grafana-postgresql-datasource",
-            "uid": "atentis-pg"
+            "uid": "analytics-pg"
           },
           "format": "time_series",
           "rawQuery": true,
           "editorMode": "code",
           "refId": "A",
-          "rawSql": "SELECT date_trunc('hour', trade_time) AS time, slot_id AS metric, count(*) AS value FROM atentis.trades WHERE $__timeFilter(trade_time) GROUP BY 1, 2 ORDER BY 1"
+          "rawSql": "SELECT date_trunc('hour', timedeal) AS time, market AS metric, count(*) AS value FROM (SELECT timedeal, 'MICEX' AS market FROM public.atentis_trade_micex WHERE $__timeFilter(timedeal) UNION ALL SELECT timedeal, 'FORTS' FROM public.atentis_trade_forts WHERE $__timeFilter(timedeal)) t GROUP BY 1, 2 ORDER BY 1"
         }
       ],
       "fieldConfig": {
@@ -699,10 +699,10 @@
     {
       "id": 14,
       "type": "table",
-      "title": "Последние сделки",
+      "title": "Последние сделки (база analytics)",
       "datasource": {
         "type": "grafana-postgresql-datasource",
-        "uid": "atentis-pg"
+        "uid": "analytics-pg"
       },
       "gridPos": {
         "x": 12,
@@ -714,13 +714,13 @@
         {
           "datasource": {
             "type": "grafana-postgresql-datasource",
-            "uid": "atentis-pg"
+            "uid": "analytics-pg"
           },
           "format": "table",
           "rawQuery": true,
           "editorMode": "code",
           "refId": "A",
-          "rawSql": "SELECT trade_time, slot_id, sec_code, buy_sell, quantity, price, value, account FROM atentis.trades ORDER BY trade_time DESC LIMIT 50"
+          "rawSql": "SELECT timedeal, market, symbol, side, quantity, price, accountno FROM (SELECT timedeal, 'MICEX' AS market, symbol, side, quantity, price, accountno FROM public.atentis_trade_micex UNION ALL SELECT timedeal, 'FORTS', symbol, side, quantity, price, accountno FROM public.atentis_trade_forts) t ORDER BY timedeal DESC LIMIT 50"
         }
       ]
     },

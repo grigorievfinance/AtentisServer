@@ -55,7 +55,7 @@ docker compose up -d        # Grafana: http://localhost:3000 (папка Atentis
 ```
 
 Запасной контур без Prometheus: Grafana умеет читать **только PostgreSQL** — вид `atentis.v_collector_health`
-(heartbeat раз в 15 с, `seconds_since_heartbeat`, `state`, `last_error`) и таблица `atentis.trades` дают панели «жив ли
+(heartbeat раз в 15 с, `seconds_since_heartbeat`, `state`, `last_error`) и таблицы сделок `atentis_trade_micex`/`atentis_trade_forts` (база `analytics`) дают панели «жив ли
 сборщик» и «сколько сделок собрано» без дополнительных компонентов. Алерт Grafana на `seconds_since_heartbeat > 60`
 сработает и при падении самой службы.
 
