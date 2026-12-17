@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
     <!-- Единая версия всех компонентов (служба, панель, установщик) -->
-    <Version>4.3.2</Version>
+    <Version>4.4.0</Version>
   </PropertyGroup>
 </Project>

@@ -33,6 +33,9 @@ public sealed class CollectorOptions
     /// <summary>Таблицы Atentis, которые собираются.</summary>
     public List<TableOptions> Tables { get; set; } = new();
 
+    /// <summary>Запись «сырых» строк таблиц Atentis в CSV-файлы (чтобы видеть, что именно прислал Atentis).</summary>
+    public RawCsvOptions RawCsv { get; set; } = new();
+
     /// <summary>Переключатель записи котировок (таблица SECURITIES) в БД «atentis». false = котировки не пишутся; сделки и остальное не затрагиваются.</summary>
     public bool CollectQuotes { get; set; } = true;
 
@@ -123,4 +126,19 @@ public sealed class ControlOptions
 
     /// <summary>Имя именованного канала управления.</summary>
     public string PipeName { get; set; } = AtentisServer.Contracts.ControlPipe.Name;
+}
+
+public sealed class RawCsvOptions
+{
+    /// <summary>true = писать CSV. Не влияет на запись в базы данных.</summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>Каталог CSV. Пусто = %ProgramData%\AtentisServer\csv.</summary>
+    public string Directory { get; set; } = "";
+
+    /// <summary>Какие таблицы Atentis писать в CSV.</summary>
+    public List<string> Tables { get; set; } = new() { "TRADES" };
+
+    /// <summary>Сколько дней хранить файлы (0 = не удалять).</summary>
+    public int RetainDays { get; set; } = 90;
 }

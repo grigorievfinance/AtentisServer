@@ -66,6 +66,7 @@ Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{group}\Панель управления Atentis Server"; Filename: "{app}\panel\AtentisPanel.exe"; WorkingDir: "{app}\panel"
 Name: "{group}\Журналы работы"; Filename: "{commonappdata}\AtentisServer\logs"
+Name: "{group}\Сырые данные Atentis (CSV)"; Filename: "{commonappdata}\AtentisServer\csv"
 Name: "{group}\Удалить Atentis Server"; Filename: "{uninstallexe}"
 Name: "{commondesktop}\Atentis Server"; Filename: "{app}\panel\AtentisPanel.exe"; WorkingDir: "{app}\panel"; Tasks: desktopicon
 
@@ -174,9 +175,11 @@ begin
 
   { Каталог данных: настройки (пароль БД) и журналы. Доступ: SYSTEM, администраторы, служба; все пользователи сервера - только чтение журналов }
   ForceDirectories(DataDir + '\logs');
+  ForceDirectories(DataDir + '\csv');
   RunHidden(ExpandConstant('{sys}\icacls.exe'), '"' + DataDir + '" /inheritance:r /grant:r *S-1-5-18:(OI)(CI)F *S-1-5-32-544:(OI)(CI)F', Code);
   RunHidden(ExpandConstant('{sys}\icacls.exe'), '"' + DataDir + '" /grant "' + Account + ':(OI)(CI)M"', Code);
   RunHidden(ExpandConstant('{sys}\icacls.exe'), '"' + DataDir + '\logs" /grant *S-1-5-32-545:(OI)(CI)RX', Code);
+  RunHidden(ExpandConstant('{sys}\icacls.exe'), '"' + DataDir + '\csv" /grant *S-1-5-32-545:(OI)(CI)RX', Code);
   { Программа: служба может только читать и запускать }
   RunHidden(ExpandConstant('{sys}\icacls.exe'), '"' + ExpandConstant('{app}') + '" /grant "' + Account + ':(OI)(CI)RX"', Code);
 end;
