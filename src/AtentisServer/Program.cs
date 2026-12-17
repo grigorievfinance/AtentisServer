@@ -82,6 +82,8 @@ try
     builder.Services.AddSingleton<IDataStore, PostgresStore>();
     builder.Services.AddSingleton<SchemaMigrator>();
     builder.Services.AddSingleton<IDatabaseGate, PostgresDatabaseGate>();
+    builder.Services.AddSingleton<IRawCsvSink>(sp => new RawCsvSink(sp.GetRequiredService<IOptionsMonitor<CollectorOptions>>(),
+        Path.Combine(dataDir, "csv"), sp.GetRequiredService<ILogger<RawCsvSink>>()));
     builder.Services.AddSingleton<CredentialStore>();
     builder.Services.AddSingleton<CollectorState>();
     builder.Services.AddSingleton<ISlotSourceFactory, AtentisSlotSourceFactory>();

@@ -28,6 +28,7 @@ public sealed class CollectorWorker : BackgroundService
     private readonly DirtyTracker _dirty = new();
     private readonly ILogger<CollectorWorker> _log;
     private readonly Action<int> _fatalExit;
+    private readonly IRawCsvSink? _rawCsv;
     private readonly SemaphoreSlim _wake = new(0, 1);
     private readonly RowHistoryMapper _rowMapper = new();
 
@@ -57,8 +58,10 @@ public sealed class CollectorWorker : BackgroundService
         CredentialStore credentials,
         CollectorState state,
         ILogger<CollectorWorker> log,
-        Action<int>? fatalExit = null)
+        Action<int>? fatalExit = null,
+        IRawCsvSink? rawCsv = null)
     {
+        _rawCsv = rawCsv;
         _optionsMonitor = options;
         _factory = factory;
         _store = store;
@@ -294,6 +297,7 @@ public sealed class CollectorWorker : BackgroundService
 
         var slot = rt.Name;
         AppMetrics.RowsReceived.WithLabels(slot, topt.Name).Inc(snapshot.Rows.Count);
+        _rawCsv?.Append(topt.Name, slot, snapshot);   // сначала сырой CSV: он пишется, даже если база недоступна
 
         switch (topt.Name.ToUpperInvariant())
         {
