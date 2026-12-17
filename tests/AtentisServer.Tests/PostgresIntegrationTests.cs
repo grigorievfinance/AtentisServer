@@ -218,6 +218,33 @@ public class PostgresIntegrationTests
     }
 
     [PostgresFact]
+    public async Task Existing_table_with_native_atentis_columns_is_used_by_those_names()
+    {
+        // Таблица, созданная другим приложением: колонки повторяют поля TRADES из Atentis.
+        await _fx.Reset(migrate: false);
+        await PostgresFixture.Exec(_fx.Analytics, """
+            CREATE TABLE public.atentis_trade_micex (
+                id BIGSERIAL PRIMARY KEY, slotid TEXT, systime BIGINT, tradeno BIGINT NOT NULL, realtradeno BIGINT NOT NULL,
+                orderno BIGINT, tradetime TIMESTAMP NOT NULL, microseconds INTEGER, buysell TEXT, brokerref TEXT, brokerid TEXT,
+                userid TEXT, firmid TEXT, account TEXT, secid INTEGER, secboard TEXT, seccode TEXT NOT NULL, price NUMERIC, price2 NUMERIC,
+                quantity BIGINT, value NUMERIC, period TEXT, tradetype TEXT, commission NUMERIC, clearingcentercomm NUMERIC,
+                exchangecomm NUMERIC, extref TEXT, inserted_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+            CREATE TABLE public.atentis_trade_forts (LIKE public.atentis_trade_micex INCLUDING DEFAULTS);
+            INSERT INTO public.atentis_trade_micex (tradeno, realtradeno, tradetime, buysell, account, seccode)
+                VALUES (1, 1, '2026-11-11 10:00:00', 'B', 'ACC', 'SBER');
+            """);
+        await _fx.Migrator.MigrateAsync(_fx.Sources!.AnalyticsOrRaw, MigrationSet.Analytics, default);
+        await _fx.Store!.VerifySchemaAsync(default);                       // обязательные колонки родной схемы на месте
+
+        Assert.Equal(1, await _fx.Store.InsertTradesAsync("MICEX", "SPOT", new[] { Trade(1), Trade(2, price: 123.45m) }, default));   // №1 уже есть
+        Assert.Equal(2, await _fx.Scalar(_fx.Analytics, "SELECT count(*) FROM public.atentis_trade_micex"));
+        Assert.Equal(1, await _fx.Scalar(_fx.Analytics,
+            "SELECT count(*) FROM public.atentis_trade_micex WHERE realtradeno = 2 AND slotid = 'MICEX' AND seccode = 'SBER' AND buysell = 'B' AND price = 123.45 AND tradetime = '2026-11-11 10:00:00'"));
+        Assert.Equal(1, await _fx.Store.InsertTradesAsync("FORTS", "FUT", new[] { Trade(7, code: "SiZ6") }, default));
+        await _fx.Reset();
+    }
+
+    [PostgresFact]
     public async Task Missing_required_column_is_reported_in_plain_language()
     {
         await _fx.Reset();
