@@ -75,6 +75,8 @@ public sealed class PostgresStore : IDataStore
         }
     }
 
+    private readonly HashSet<string> _loggedTradeTargets = new();
+
     public async Task<int> InsertTradesAsync(string slotId, string market, IReadOnlyList<TradeRecord> trades, CancellationToken ct)
     {
         if (trades.Count == 0) return 0;
@@ -92,6 +94,8 @@ public sealed class PostgresStore : IDataStore
                 cmd.Parameters.Add(new NpgsqlParameter(c.Name, NpgsqlDbType.Array | c.Type) { Value = ToArray(c, trades) });
             if (hasType) cmd.Parameters.AddWithValue("type", TradeTables.TypeValue(table));
             var inserted = await cmd.ExecuteNonQueryAsync(ct);
+            if (_loggedTradeTargets.Add(table + "@" + _sources.AnalyticsOrRaw.DatabaseName))
+                _log.LogInformation("Сделки пишутся в базу «{Db}», таблица public.{Table} (колонки: {Cols})", _sources.AnalyticsOrRaw.DatabaseName, table, string.Join(",", used.Select(c => c.Name)));
             AppMetrics.DbWriteSeconds.WithLabels("trades").Observe(sw.Elapsed.TotalSeconds);
             return inserted;
         }

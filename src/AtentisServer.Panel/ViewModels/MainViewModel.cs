@@ -41,6 +41,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _dbPortText = "5432";
     [ObservableProperty] private string _dbName = "atentis";
     [ObservableProperty] private string _dbAnalyticsName = "analytics";
+    [ObservableProperty] private bool _collectQuotes = true;
     [ObservableProperty] private string _dbUser = "";
     [ObservableProperty] private string _dbPassword = "";
     [ObservableProperty] private bool _dbHasPassword;
@@ -118,6 +119,7 @@ public sealed partial class MainViewModel : ObservableObject
         DbPortText = r.Settings.Database.Port.ToString();
         DbName = r.Settings.Database.Database;
         DbAnalyticsName = r.Settings.Database.AnalyticsDatabase;
+        CollectQuotes = r.Settings.CollectQuotes;
         DbUser = r.Settings.Database.Username;
         DbHasPassword = r.Settings.Database.HasPassword;
         var ssl = SslModes.FirstOrDefault(o => o.Value.Equals(r.Settings.Database.SslMode, StringComparison.OrdinalIgnoreCase));
@@ -147,6 +149,7 @@ public sealed partial class MainViewModel : ObservableObject
             Password = string.IsNullOrEmpty(DbPassword) ? null : DbPassword,
             SslMode = SslMode.Value
         },
+        CollectQuotes = CollectQuotes,
         Slots = Slots.Select(s => s.ToDto()).ToList()
     };
 

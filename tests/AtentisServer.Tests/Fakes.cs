@@ -35,9 +35,11 @@ internal sealed class FakeSource : ISlotSource
 internal sealed class FakeFactory : ISlotSourceFactory
 {
     public List<FakeSource> Created { get; } = new();
+    public List<IReadOnlyList<TableOptions>> TablesRequested { get; } = new();
     public Action<FakeSource>? Configure { get; set; }
     public ISlotSource Create(SlotOptions slot, string password, IReadOnlyList<TableOptions> tables)
     {
+        TablesRequested.Add(tables);
         var s = new FakeSource(slot.Name, slot.Market) { PasswordUsed = password };
         Configure?.Invoke(s);
         Created.Add(s);

@@ -180,6 +180,10 @@
                   <TextBox Text="{Binding DbAnalyticsName}" Watermark="analytics" />
                 </StackPanel>
               </Grid>
+              <ToggleSwitch IsChecked="{Binding CollectQuotes}" OnContent="Запись котировок в базу включена" OffContent="Запись котировок в базу выключена" />
+              <TextBlock Classes="muted" Foreground="#B45309"
+                         IsVisible="{Binding DbAnalyticsName, Converter={x:Static StringConverters.IsNullOrEmpty}}"
+                         Text="Внимание: вторая база пуста — сделки будут писаться в первую базу, а не в analytics. Впишите имя базы (например analytics) и сохраните." />
               <TextBlock Classes="muted"
                          Text="Котировки и прочие рыночные данные пишутся в первую базу, сделки с вашего счёта (таблицы atentis_trade_micex и atentis_trade_forts) — во вторую. Если вторую оставить пустой, всё будет писаться в первую." />
               <StackPanel Orientation="Horizontal" Spacing="14">
