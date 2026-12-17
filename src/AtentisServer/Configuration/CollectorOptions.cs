@@ -32,6 +32,13 @@ public sealed class CollectorOptions
 
     /// <summary>Таблицы Atentis, которые собираются.</summary>
     public List<TableOptions> Tables { get; set; } = new();
+
+    /// <summary>Переключатель записи котировок (таблица SECURITIES) в БД «atentis». false = котировки не пишутся; сделки и остальное не затрагиваются.</summary>
+    public bool CollectQuotes { get; set; } = true;
+
+    /// <summary>Таблицы с учётом переключателя котировок.</summary>
+    public IEnumerable<TableOptions> ActiveTables =>
+        Tables.Where(t => t.Enabled && (CollectQuotes || !string.Equals(t.Name, "SECURITIES", StringComparison.OrdinalIgnoreCase)));
 }
 
 public sealed class SlotOptions

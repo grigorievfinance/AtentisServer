@@ -82,6 +82,9 @@ public sealed class SettingsDto
 {
     public DatabaseSettingsDto Database { get; set; } = new();
     public List<SlotSettingsDto> Slots { get; set; } = new();
+
+    /// <summary>Писать котировки (SECURITIES) в БД «atentis». Выключено - котировки не сохраняются.</summary>
+    public bool CollectQuotes { get; set; } = true;
 }
 
 public sealed class SlotStatusDto

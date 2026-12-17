@@ -81,7 +81,7 @@ public sealed class CollectorWorker : BackgroundService
             if (!ReferenceEquals(current, _cfgSource))
             {
                 _cfgSource = current;
-                _tableOptions = current.Tables.Where(t => t.Enabled)
+                _tableOptions = current.ActiveTables
                     .GroupBy(t => t.Name.ToUpperInvariant()).ToDictionary(g => g.Key, g => g.First());
                 var time = new TimeConverter(current.ServerTimeZone);
                 _tradeMapper = new TradeMapper(time);
@@ -539,7 +539,7 @@ public sealed class CollectorWorker : BackgroundService
         {
             rt.AuthFailed = false;
             rt.AuthMessage = null;
-            source = _factory.Create(cfg, password, Options.Tables);
+            source = _factory.Create(cfg, password, Options.ActiveTables.ToList());
             source.TableUpdated += table =>
             {
                 var now = DateTime.UtcNow;

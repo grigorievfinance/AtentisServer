@@ -49,7 +49,7 @@ public sealed class LocalSettingsStore : ILocalSettingsStore
 
     public SettingsDto Read()
     {
-        var dto = new SettingsDto { Database = ParseDatabase(CurrentConnectionString) };
+        var dto = new SettingsDto { Database = ParseDatabase(CurrentConnectionString), CollectQuotes = _options.CurrentValue.CollectQuotes };
         var analytics = _config.GetConnectionString("Analytics");
         dto.Database.AnalyticsDatabase = string.IsNullOrWhiteSpace(analytics) ? "" : ParseDatabase(analytics).Database;
         foreach (var s in _options.CurrentValue.Slots)
@@ -148,6 +148,7 @@ public sealed class LocalSettingsStore : ILocalSettingsStore
                 newSlots.Add(node);
             }
             collector["Slots"] = newSlots;
+            collector["CollectQuotes"] = settings.CollectQuotes;
             root["Collector"] = collector;
 
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);

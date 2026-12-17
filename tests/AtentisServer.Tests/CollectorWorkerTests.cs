@@ -123,6 +123,22 @@ public class CollectorWorkerTests
         Assert.Empty(r.S.Trades);
     }
 
+    [Fact]
+    public async Task Quotes_switch_off_stops_quote_storage_and_does_not_subscribe_to_securities()
+    {
+        var o = Options(new TableOptions { Name = "TRADES" }, new TableOptions { Name = "SECURITIES" });
+        o.CollectQuotes = false;
+        var r = Make(o);
+        await r.W.SuperviseSlotAsync(r.Cfg, r.Rt, default);
+        var requested = r.F.TablesRequested.Single();
+        Assert.DoesNotContain(requested, t => t.Name == "SECURITIES");
+        Assert.Contains(requested, t => t.Name == "TRADES");
+        var q = new System.Data.DataTable(); q.Columns.Add("SecCode"); q.Rows.Add("SBER");
+        r.F.Created.Single().Tables["SECURITIES"] = q;
+        await r.W.ProcessTableAsync(r.Rt, "SECURITIES", default);      // даже если таблица всё же пришла - не пишем
+        Assert.Empty(r.S.Quotes);
+    }
+
     // ---------------------------------------------------------------- пароли и переподключение
 
     [Fact]
