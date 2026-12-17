@@ -1,10 +1,15 @@
 name: CI
 on:
   push:
-    tags: ['v*']
+    tags: ['v*', '[0-9]*']      # v4.3.0 и 4.3.0 - оба написания тега запускают выпуск релиза
     branches: ['**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Тег уже созданного релиза, к которому нужно приложить установщик (например 4.3.0). Пусто - просто собрать.'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -71,7 +76,7 @@ jobs:
           if-no-files-found: warn
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/') || inputs.release_tag != ''
     needs: [linux, windows]
     runs-on: ubuntu-latest
     permissions:
@@ -84,7 +89,7 @@ jobs:
       - name: Опубликовать релиз с установщиком
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.release_tag || github.ref_name }}
           REPO: ${{ github.repository }}
         run: |
           # Релиз мог быть уже создан кнопкой на сайте GitHub (тогда тег появился вместе с ним) - тогда просто прикладываем установщик.
