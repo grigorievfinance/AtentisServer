@@ -69,7 +69,7 @@ public sealed class PostgresStore : IDataStore
             var columns = await TradeColumnsAsync(table, ct);
             if (columns.Count == 0)
                 throw new DatabaseSetupException($"В базе «{dbName}» нет таблицы {table}. Создайте её скриптом из инструкции (deploy\\postgres\\01-create-databases.sql) или включите автоматическое создание таблиц.");
-            var missing = TradeTables.Columns.Where(c => c.Required && !columns.Contains(c.Name)).Select(c => $"«{c.Name}» ({c.Description})").ToList();
+            var missing = TradeTables.LayoutFor(columns).Where(c => c.Required && !columns.Contains(c.Name)).Select(c => $"«{c.Name}» ({c.Description})").ToList();
             if (missing.Count > 0)
                 throw new DatabaseSetupException($"В таблице {table} (база «{dbName}») нет колонок: {string.Join(", ", missing)}. Приложение не может записывать в неё сделки.");
         }
@@ -91,7 +91,7 @@ public sealed class PostgresStore : IDataStore
             await using var cmd = Analytics.CreateCommand(sql);
             cmd.CommandTimeout = _timeoutSeconds;
             foreach (var c in used)
-                cmd.Parameters.Add(new NpgsqlParameter(c.Name, NpgsqlDbType.Array | c.Type) { Value = ToArray(c, trades) });
+                cmd.Parameters.Add(new NpgsqlParameter(c.Name, NpgsqlDbType.Array | c.Type) { Value = ToArray(c, trades, slotId) });
             if (hasType) cmd.Parameters.AddWithValue("type", TradeTables.TypeValue(table));
             var inserted = await cmd.ExecuteNonQueryAsync(ct);
             if (_loggedTradeTargets.Add(table + "@" + _sources.AnalyticsOrRaw.DatabaseName))
@@ -108,12 +108,13 @@ public sealed class PostgresStore : IDataStore
         }
     }
 
-    private static Array ToArray(TradeTables.Column c, IReadOnlyList<TradeRecord> trades) => c.Type switch
+    private static Array ToArray(TradeTables.Column c, IReadOnlyList<TradeRecord> trades, string slot) => c.Type switch
     {
-        NpgsqlDbType.Bigint => trades.Select(t => Convert.ToInt64(c.Value(t))).ToArray(),
-        NpgsqlDbType.Double => trades.Select(t => Convert.ToDouble(c.Value(t))).ToArray(),
-        NpgsqlDbType.Timestamp or NpgsqlDbType.TimestampTz => trades.Select(t => (DateTime)c.Value(t)!).ToArray(),
-        _ => trades.Select(t => (string?)c.Value(t) ?? "").ToArray()
+        NpgsqlDbType.Bigint => trades.Select(t => Convert.ToInt64(c.Value(t, slot))).ToArray(),
+        NpgsqlDbType.Double => trades.Select(t => Convert.ToDouble(c.Value(t, slot))).ToArray(),
+        NpgsqlDbType.Numeric => trades.Select(t => Convert.ToDecimal(c.Value(t, slot))).ToArray(),
+        NpgsqlDbType.Timestamp or NpgsqlDbType.TimestampTz => trades.Select(t => (DateTime)c.Value(t, slot)!).ToArray(),
+        _ => trades.Select(t => (string?)c.Value(t, slot) ?? "").ToArray()
     };
 
     // ------------------------------------------------------------------ котировки -> atentis (сырые рыночные данные)
