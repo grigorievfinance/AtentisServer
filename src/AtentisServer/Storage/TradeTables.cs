@@ -71,6 +71,22 @@ internal static class TradeTables
         new("clearingcentercomm", NpgsqlDbType.Numeric, false, (t, _) => t.ClearingCommission, "клиринговая комиссия"),
         new("exchangecomm", NpgsqlDbType.Numeric, false, (t, _) => t.ExchangeCommission, "биржевая комиссия"),
         new("extref", NpgsqlDbType.Text, false, (t, _) => t.ExtRef ?? "", "ExtRef"),
+        // Остальные поля TRADES Atentis: их заполняло и прежнее приложение; пишутся, только если колонка есть. Пустое значение = NULL.
+        new("systime", NpgsqlDbType.Bigint, false, (t, _) => t.SysTime, "SysTime"),
+        new("microseconds", NpgsqlDbType.Integer, false, (t, _) => t.Microseconds, "Microseconds"),
+        new("brokerid", NpgsqlDbType.Text, false, (t, _) => t.BrokerId, "BrokerID"),
+        new("secid", NpgsqlDbType.Integer, false, (t, _) => t.SecId, "SecID"),
+        new("repovalue", NpgsqlDbType.Numeric, false, (t, _) => t.RepoValue, "RepoValue"),
+        new("repo2value", NpgsqlDbType.Numeric, false, (t, _) => t.Repo2Value, "Repo2Value"),
+        new("settlecode", NpgsqlDbType.Text, false, (t, _) => t.SettleCode, "SettleCode"),
+        new("settledate", NpgsqlDbType.Date, false, (t, _) => t.SettleDate, "SettleDate"),
+        new("tradestatus", NpgsqlDbType.Text, false, (t, _) => t.TradeStatus, "TradeStatus"),
+        new("tradingsystemcomm", NpgsqlDbType.Numeric, false, (t, _) => t.TradingSystemComm, "TradingSystemComm"),
+        new("makerflag", NpgsqlDbType.Text, false, (t, _) => t.MakerFlag, "MakerFlag"),
+        new("sessionid", NpgsqlDbType.Integer, false, (t, _) => t.SessionId, "SessionID"),
+        new("tradesessiondate", NpgsqlDbType.Date, false, (t, _) => t.TradeSessionDate, "TradeSessionDate"),
+        new("trade_time_us", NpgsqlDbType.Timestamp, false, (t, _) => t.TradeTimeUs, "время сделки с микросекундами"),
+        new("systime_utc", NpgsqlDbType.TimestampTz, false, (t, _) => t.SysTimeUtc, "SysTime в UTC"),
     };
 
     /// <summary>Колонки таблицы «родные» (как поля Atentis), а не колонки прежнего приложения AtentisConnector.</summary>

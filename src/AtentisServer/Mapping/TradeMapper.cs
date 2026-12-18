@@ -60,10 +60,28 @@ public sealed class TradeMapper
                 UserId: Nz(RowReader.Str(row, "UserID")),
                 TradeType: Nz(RowReader.Str(row, "TradeType")),
                 Period: Nz(RowReader.Str(row, "Period")),
-                ExtRef: Nz(RowReader.Str(row, "ExtRef"))));
+                ExtRef: Nz(RowReader.Str(row, "ExtRef")),
+                SysTime: RowReader.Long(row, "SysTime"),
+                Microseconds: Int(RowReader.Long(row, "Microseconds")),
+                BrokerId: Nz(RowReader.Str(row, "BrokerID")),
+                SecId: Int(RowReader.Long(row, "SecID")),
+                RepoValue: RowReader.Decimal(row, "RepoValue"),
+                Repo2Value: RowReader.Decimal(row, "Repo2Value"),
+                SettleCode: Nz(RowReader.Str(row, "SettleCode")),
+                SettleDate: RealDate(RowReader.DateTime(row, "SettleDate")),
+                TradeStatus: Nz(RowReader.Str(row, "TradeStatus")),
+                TradingSystemComm: RowReader.Decimal(row, "TradingSystemComm"),
+                MakerFlag: Nz(RowReader.Str(row, "MakerFlag")),
+                SessionId: Int(RowReader.Long(row, "SessionID")),
+                TradeSessionDate: RealDate(RowReader.DateTime(row, "TradeSessionDate"))));
         }
         return new MapResult<TradeRecord>(items, skipped);
     }
+
+    private static int? Int(long? v) => v is >= int.MinValue and <= int.MaxValue ? (int)v.Value : null;
+
+    /// <summary>Atentis отдаёт «нет даты» как 0001-01-01 - в базу пишем NULL.</summary>
+    private static DateTime? RealDate(DateTime? d) => d is { Year: > 1900 } ? d : null;
 
     private static string? Nz(string? s) => string.IsNullOrEmpty(s) ? null : s;
     private static void Skip(Dictionary<string, int> d, string reason) => d[reason] = d.GetValueOrDefault(reason) + 1;

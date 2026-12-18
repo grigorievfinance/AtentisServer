@@ -228,7 +228,8 @@ public class PostgresIntegrationTests
                 orderno BIGINT, tradetime TIMESTAMP NOT NULL, microseconds INTEGER, buysell TEXT, brokerref TEXT, brokerid TEXT,
                 userid TEXT, firmid TEXT, account TEXT, secid INTEGER, secboard TEXT, seccode TEXT NOT NULL, price NUMERIC, price2 NUMERIC,
                 quantity BIGINT, value NUMERIC, period TEXT, tradetype TEXT, commission NUMERIC, clearingcentercomm NUMERIC,
-                exchangecomm NUMERIC, extref TEXT, inserted_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+                exchangecomm NUMERIC, extref TEXT, tradestatus TEXT, makerflag TEXT, settlecode TEXT, settledate DATE, sessionid INTEGER,
+                tradesessiondate DATE, tradingsystemcomm NUMERIC, trade_time_us TIMESTAMP, systime_utc TIMESTAMPTZ, inserted_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
             CREATE TABLE public.atentis_trade_forts (LIKE public.atentis_trade_micex INCLUDING DEFAULTS);
             INSERT INTO public.atentis_trade_micex (tradeno, realtradeno, tradetime, buysell, account, seccode)
                 VALUES (1, 1, '2026-11-11 10:00:00', 'B', 'ACC', 'SBER');
@@ -241,6 +242,18 @@ public class PostgresIntegrationTests
         Assert.Equal(1, await _fx.Scalar(_fx.Analytics,
             "SELECT count(*) FROM public.atentis_trade_micex WHERE realtradeno = 2 AND slotid = 'MICEX' AND seccode = 'SBER' AND buysell = 'B' AND price = 123.45 AND tradetime = '2026-11-11 10:00:00'"));
         Assert.Equal(1, await _fx.Store.InsertTradesAsync("FORTS", "FUT", new[] { Trade(7, code: "SiZ6") }, default));
+
+        // Остальные поля Atentis тоже заполняются, как у прежнего приложения: микросекунды, SYSTIME -> UTC, статус, сессия; нет даты -> NULL
+        var full = Trade(8) with
+        {
+            SysTime = 134419543369867299, Microseconds = 27474, BrokerId = "75W3069", SecId = 0, TradeStatus = "M", MakerFlag = "M",
+            SessionId = 7714, TradingSystemComm = 0m, SettleDate = null, TradeSessionDate = null
+        };
+        Assert.Equal(1, await _fx.Store.InsertTradesAsync("MICEX", "SPOT", new[] { full }, default));
+        Assert.Equal(1, await _fx.Scalar(_fx.Analytics,
+            "SELECT count(*) FROM public.atentis_trade_micex WHERE realtradeno = 8 AND microseconds = 27474 AND brokerid = '75W3069' AND tradestatus = 'M' " +
+            "AND makerflag = 'M' AND sessionid = 7714 AND settledate IS NULL AND trade_time_us = '2026-11-11 10:00:00.027474' " +
+            "AND date_trunc('second', systime_utc) = '2026-12-17 04:12:16+00'"));
         await _fx.Reset();
     }
 
