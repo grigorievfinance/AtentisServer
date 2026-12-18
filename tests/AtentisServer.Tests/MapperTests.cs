@@ -175,4 +175,24 @@ public class QuoteMapperTests
         Assert.Null(q.Last);
         Assert.Equal(1, r.Skipped["no_sec_code"]);
     }
+
+    [Fact]
+    public void Extra_atentis_fields_are_mapped_and_empty_dates_become_null()
+    {
+        var t = TestData.Trades();
+        t.Columns.Add("Microseconds", typeof(int)); t.Columns.Add("SysTime", typeof(long));
+        t.Columns.Add("TradeStatus", typeof(string)); t.Columns.Add("SettleDate", typeof(DateTime));
+        TestData.AddTrade(t, 1);
+        var row = t.Rows[0];
+        row["Microseconds"] = 27474; row["SysTime"] = 134419543369867299L; row["TradeStatus"] = "M ";
+        row["SettleDate"] = new DateTime(1, 1, 1);
+
+        var r = new TradeMapper(new TimeConverter("Europe/Moscow")).Map(t).Items.Single();
+
+        Assert.Equal(27474, r.Microseconds);
+        Assert.Equal("M", r.TradeStatus);
+        Assert.Null(r.SettleDate);                                   // 0001-01-01 = «нет даты»
+        Assert.Equal(new DateTime(2026, 12, 17, 4, 12, 16, DateTimeKind.Utc), r.SysTimeUtc!.Value.AddTicks(-(r.SysTimeUtc.Value.Ticks % TimeSpan.TicksPerSecond)));
+        Assert.Equal(r.TradeTimeLocal.AddTicks(274740), r.TradeTimeUs);
+    }
 }

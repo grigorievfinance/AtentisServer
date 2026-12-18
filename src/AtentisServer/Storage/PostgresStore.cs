@@ -110,11 +110,13 @@ public sealed class PostgresStore : IDataStore
 
     private static Array ToArray(TradeTables.Column c, IReadOnlyList<TradeRecord> trades, string slot) => c.Type switch
     {
-        NpgsqlDbType.Bigint => trades.Select(t => Convert.ToInt64(c.Value(t, slot))).ToArray(),
-        NpgsqlDbType.Double => trades.Select(t => Convert.ToDouble(c.Value(t, slot))).ToArray(),
-        NpgsqlDbType.Numeric => trades.Select(t => Convert.ToDecimal(c.Value(t, slot))).ToArray(),
-        NpgsqlDbType.Timestamp or NpgsqlDbType.TimestampTz => trades.Select(t => (DateTime)c.Value(t, slot)!).ToArray(),
-        _ => trades.Select(t => (string?)c.Value(t, slot) ?? "").ToArray()
+        NpgsqlDbType.Bigint => trades.Select(t => c.Value(t, slot) is { } v ? Convert.ToInt64(v) : (long?)null).ToArray(),
+        NpgsqlDbType.Integer => trades.Select(t => c.Value(t, slot) is { } v ? Convert.ToInt32(v) : (int?)null).ToArray(),
+        NpgsqlDbType.Double => trades.Select(t => c.Value(t, slot) is { } v ? Convert.ToDouble(v) : (double?)null).ToArray(),
+        NpgsqlDbType.Numeric => trades.Select(t => c.Value(t, slot) is { } v ? Convert.ToDecimal(v) : (decimal?)null).ToArray(),
+        NpgsqlDbType.Timestamp or NpgsqlDbType.TimestampTz or NpgsqlDbType.Date =>
+            trades.Select(t => c.Value(t, slot) is { } v ? (DateTime?)(DateTime)v : null).ToArray(),
+        _ => trades.Select(t => (string?)c.Value(t, slot)).ToArray()
     };
 
     // ------------------------------------------------------------------ котировки -> atentis (сырые рыночные данные)
